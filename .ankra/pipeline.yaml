@@ -15,8 +15,9 @@ on:
     branches:
       - "main"
     fork_policy: "read_only"
+  manual: {}
 concurrency:
-  group: "${{ ankra.repository }}-${{ ankra.ref }}"
+  group: "${{ ankra.repository.provider }}:${{ ankra.repository.owner }}/${{ ankra.repository.name }}-${{ ankra.ref }}"
   cancel_in_progress: true
 workspace:
   size: "10Gi"
@@ -33,6 +34,7 @@ stages:
     kind: "build"
     needs:
       - "checkout"
+    timeout: "60m"
     network: "egress-https"
     build:
       provenance: true
@@ -64,9 +66,11 @@ stages:
   - name: "publish"
     kind: "publish"
     with:
-      image: "registry.ankra.cloud/org-7b2fedb6-4d79-45fd-b71a-044a2cfddce7/ankra-guestbook"
+      image: "registry.ankra.cloud/org-3b7dccca-0788-4470-9910-19478ae345ae/ankra-guestbook"
     needs:
       - "gate"
     when:
       events:
         - "push"
+    publish:
+      promote_from: "pull_request"

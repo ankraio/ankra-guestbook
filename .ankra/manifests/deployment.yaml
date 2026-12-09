@@ -16,11 +16,12 @@ metadata:
     ankra.io/generated: "true"
 spec:
   replicas: 1
+  progressDeadlineSeconds: 600
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 0
-      maxUnavailable: 1
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: ankra-guestbook
@@ -41,7 +42,7 @@ spec:
         - name: ankra-registry-pull
       containers:
         - name: ankra-guestbook
-          image: registry.ankra.cloud/org-7b2fedb6-4d79-45fd-b71a-044a2cfddce7/ankra-guestbook:${{ ankra.image_tag }}
+          image: registry.ankra.cloud/org-3b7dccca-0788-4470-9910-19478ae345ae/ankra-guestbook:${{ ankra.image_tag }}
           imagePullPolicy: IfNotPresent
           securityContext:
             readOnlyRootFilesystem: true
@@ -86,6 +87,12 @@ spec:
                 secretKeyRef:
                   name: ankra-guestbook-db-app
                   key: username
+            - name: ANKRA_RELEASE
+              value: "${{ ankra.image_tag }}"
+          envFrom:
+            - secretRef:
+                name: ankra-guestbook-env
+                optional: true
           volumeMounts:
             - name: tmp
               mountPath: /tmp
@@ -95,22 +102,25 @@ spec:
               port: http
             failureThreshold: 150
             periodSeconds: 2
+            timeoutSeconds: 3
           livenessProbe:
             tcpSocket:
               port: http
+            failureThreshold: 5
             periodSeconds: 10
+            timeoutSeconds: 3
           readinessProbe:
             httpGet:
               path: /healthz
               port: http
             periodSeconds: 5
+            timeoutSeconds: 3
           resources:
             limits:
-              cpu: 500m
-              memory: 512Mi
+              memory: 256Mi
             requests:
               cpu: 100m
-              memory: 128Mi
+              memory: 256Mi
       volumes:
         - name: tmp
           emptyDir: {}
