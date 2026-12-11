@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: guestbook
+  namespace: guestbook
+  labels:
+    app.kubernetes.io/name: guestbook
+  annotations:
+    cert-manager.io/cluster-issuer: ${{ ankra.CLUSTER_ISSUER }}
+spec:
+  ingressClassName: ${{ ankra.INGRESS_CLASS }}
+  tls:
+    - hosts:
+        - guestbook.${{ ankra.cluster_domain }}
+      secretName: guestbook-tls
+  rules:
+    - host: guestbook.${{ ankra.cluster_domain }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: guestbook
+                port:
+                  name: http

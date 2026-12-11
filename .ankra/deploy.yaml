@@ -1,0 +1,56 @@
+# Deploy to Ankra: https://platform.ankra.app/next/deploy?repo=ankraio/ankra-guestbook
+# The wizard deploys this stack to your playground (the default) or a cluster you choose, asking for nothing: every
+# secret below is generated and stored as an Ankra secret slot, never as plaintext in a stack or a Git repository.
+# Ankra's own application setup (.ankra/ankra.yaml, .ankra/manifests, .ankra/pipeline.yaml) is a separate path.
+apiVersion: ankra.io/v1
+kind: Deploy
+metadata:
+  name: guestbook
+  description: A small Go and PostgreSQL guestbook that shows which pod answered.
+spec:
+  url: https://guestbook.${{ ankra.cluster_domain }}
+  inputs:
+    - name: DATABASE_PASSWORD
+      label: Database password
+      description: Generated for you. Only the app and its PostgreSQL use it.
+      secret: true
+      generate: true
+      required: true
+
+  stack:
+    description: guestbook, its PostgreSQL database and a public address with a certificate.
+    variables:
+      APP_IMAGE: registry.ankra.cloud/org-3b7dccca-0788-4470-9910-19478ae345ae-examples/ankra-guestbook@sha256:fd7a2374e24ac19e8a335d54be07e6c9951a368f5e46453c4de938346779a722
+      POSTGRES_IMAGE: docker.io/library/postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+      CLUSTER_ISSUER: letsencrypt-prod
+      INGRESS_CLASS: traefik
+    manifests:
+      - name: namespace-guestbook
+        from_file: deploy/manifests/namespace-guestbook.yaml
+        parents: []
+      - name: secret-guestbook-env
+        from_file: deploy/manifests/secret-guestbook-env.yaml
+        parents:
+          - {name: namespace-guestbook, kind: manifest}
+      - name: service-guestbook-db
+        from_file: deploy/manifests/service-guestbook-db.yaml
+        parents:
+          - {name: namespace-guestbook, kind: manifest}
+      - name: statefulset-guestbook-db
+        from_file: deploy/manifests/statefulset-guestbook-db.yaml
+        parents:
+          - {name: secret-guestbook-env, kind: manifest}
+          - {name: service-guestbook-db, kind: manifest}
+      - name: deployment-guestbook
+        from_file: deploy/manifests/deployment-guestbook.yaml
+        parents:
+          - {name: secret-guestbook-env, kind: manifest}
+          - {name: statefulset-guestbook-db, kind: manifest}
+      - name: service-guestbook
+        from_file: deploy/manifests/service-guestbook.yaml
+        parents:
+          - {name: namespace-guestbook, kind: manifest}
+      - name: ingress-guestbook
+        from_file: deploy/manifests/ingress-guestbook.yaml
+        parents:
+          - {name: service-guestbook, kind: manifest}
