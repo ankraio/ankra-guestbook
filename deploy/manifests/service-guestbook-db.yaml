@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: guestbook-db
+  namespace: guestbook
+  labels:
+    app.kubernetes.io/name: guestbook-db
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: guestbook-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP

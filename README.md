@@ -22,3 +22,7 @@ schema is created on first connect.
 docker run -d --name pg -e POSTGRES_PASSWORD=guestbook -e POSTGRES_DB=guestbook -p 5432:5432 postgres:17-alpine
 PGPASSWORD=guestbook go run .
 ```
+
+## Deploy to Ankra
+
+[Deploy Guestbook to Ankra](https://platform.ankra.app/next/deploy?repo=ankraio/ankra-guestbook) puts a Go web app with PostgreSQL on your Ankra playground with a live HTTPS address. It needs no Git connection and nothing to type: the database password is generated for you. The deploy file is `.ankra/deploy.yaml` and its manifests are in `deploy/manifests/`; the image is public and pinned by digest. To change the code, fork the repository and add it to Ankra as an application.
