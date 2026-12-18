@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- build stage ----------
-FROM golang:1.24-alpine AS builder
+FROM golang:1.25-alpine AS builder
 
 WORKDIR /src
 
@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go build -trimpath -ldflags="-s -w" -o /out/app .
 
 # ---------- runtime stage ----------
-FROM alpine:3.20 AS runtime
+FROM alpine:3.24 AS runtime
 
 # TLS roots for outbound connections (e.g. Postgres over SSL)
 RUN apk add --no-cache ca-certificates tzdata \
